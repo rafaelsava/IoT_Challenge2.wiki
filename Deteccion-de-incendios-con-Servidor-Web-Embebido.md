@@ -81,6 +81,9 @@ La solución se divide en dos bloques principales: **Hardware** y **Software**.
 - **Interconexión:**  
   - Conexiones digitales y analógicas entre el ESP32 y los sensores/actuadores.  
 
+![Diagrama_Bloques_Ch2](https://github.com/user-attachments/assets/ed858336-b14a-4bd7-b6ca-5f5e2ea71073)
+
+
 ####  Arquitectura Software
 - **Servidor Web Embebido:**  
   - Permite el acceso a un “tablero de control” desde navegadores (PC o dispositivos móviles) mediante la WLAN.  
@@ -97,6 +100,9 @@ La solución se divide en dos bloques principales: **Hardware** y **Software**.
   - Las alarmas solo se activan si los valores críticos se mantienen de forma continua durante 3 segundos.
 - **Manejo del Historial y Control Remoto:**  
   - El sistema almacena un historial de las últimas mediciones y permite reiniciar manualmente las alarmas desde la interfaz web.
+
+
+![Diagrama_Bloques_Sw_Ch2](https://github.com/user-attachments/assets/c81136f5-e3a8-4a42-bfa6-8a2a9ae8f744)
 
 La solución se estructura en tres niveles principales: **Percepción, Computación y Conectividad**.
 
@@ -128,13 +134,34 @@ La solución se estructura en tres niveles principales: **Percepción, Computaci
 - **Seguridad y Confiabilidad:**  
   - Uso de mecanismos de sincronización (colas, semáforos) para gestionar variables compartidas entre tareas.
 
-####  Diagramas UML
+####  Diagramas 
 - **Diagrama de Actividades:**  
-  - Describe el flujo desde la lectura de sensores, evaluación de condiciones críticas y activación/desactivación de alarmas.
-- **Diagrama de Casos de Uso y Clases:**  
-  - Muestra las interacciones entre el usuario (a través del tablero de control) y el sistema, y la estructura de los módulos de software.
 
-*(Espacio reservado para la inclusión de diagramas UML correspondientes.)*
+
+![activi](https://github.com/user-attachments/assets/5aaad342-9a0b-4c44-a37d-b492922ec53e)
+
+Este diagrama de actividades representa el flujo de funcionamiento del sistema IoT para la detección de incendios, dividido en tres secciones principales:
+
+- **Sistema**
+   - Inicia el sistema y se conecta a la red WiFi.
+   - Inicia el servidor web y configura los periféricos.
+   - Lanza la tarea de sensores utilizando FreeRTOS.
+
+- **Sensado**
+   - Lee los valores de temperatura, gas y llama.
+   - Guarda los datos en el historial.
+   - Evalúa las condiciones de alarma.
+   - Si se detecta una condición de alarma, activa las alarmas.
+   - Repite el ciclo de sensado continuamente.
+
+- **Servidor Web**
+   - Atiende solicitudes HTTP entrantes.
+   - Si la solicitud es de datos, responde con datos en formato JSON.
+   - Si se solicita el historial, envía los datos históricos almacenados.
+   - Si se recibe una solicitud de reseteo de alarmas, desactiva las alarmas.
+
+Este diagrama muestra cómo los procesos del sistema interactúan entre sí para garantizar la monitorización en tiempo real y la respuesta ante incendios.
+
 
 #### Esquemático de Hardware
 - Representa la interconexión física entre el ESP32, los sensores (DS18B20, MQ-2, sensor de llama) y los actuadores (LEDs, buzzer, LCD I2C).  
