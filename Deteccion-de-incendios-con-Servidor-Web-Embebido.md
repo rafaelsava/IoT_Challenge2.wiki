@@ -1,13 +1,52 @@
-## Resumen general
- **motivación:**
- 
-**Justificacion:**
- 
-**estructura documentación:**
 
-## Solución Propuesta
+## Resumen General
 
-###  Objetivos 
+El sistema consiste en la integración de sensores y actuadores controlados por un ESP32, que ejecuta FreeRTOS para gestionar tareas concurrentes. La solución permite detectar condiciones críticas de incendios mediante la monitorización continua de la temperatura, la concentración de gases y la presencia de llamas. Además, incluye un tablero de control accesible vía WLAN, el cual muestra datos en tiempo real y un historial de mediciones, permitiendo una respuesta inmediata ante situaciones de riesgo.
+
+---
+
+## Motivación
+
+La detección temprana de incendios es crucial para minimizar el daño a comunidades y ecosistemas. La motivación principal es brindar una herramienta eficaz y de bajo costo que permita:
+- Reducir el tiempo de respuesta ante emergencias.
+- Proveer a las autoridades un medio para el monitoreo constante de zonas vulnerables.
+- Contribuir a la seguridad y preservación del entorno mediante alertas precisas y en tiempo real.
+
+---
+
+## Justificación
+
+La implementación del sistema se justifica en base a la necesidad de:
+- Contar con soluciones tecnológicas escalables y económicas para la detección temprana de incendios.
+- Reducir falsos positivos mediante la verificación persistente de condiciones críticas.
+- Integrar de manera eficiente hardware y software mediante el uso de FreeRTOS, que permite gestionar múltiples tareas simultáneamente sin interferencias.
+- Facilitar la toma de decisiones a través de una interfaz web clara y accesible, que centraliza el monitoreo y control de las alertas.
+
+---
+
+## Estructura de la Documentación
+
+La documentación del proyecto se organiza en las siguientes secciones:
+
+- **Descripción del Problema y Objetivos:**  
+  Detalla el contexto, la problemática a resolver y los objetivos SMART definidos para el sistema.
+  
+- **Requisitos del Sistema:**  
+  Incluye tanto los requisitos funcionales como los no funcionales, establecidos según los estándares ISO/IEC/IEEE.
+  
+- **Arquitectura del Sistema:**  
+  Divide la solución en dos bloques principales: Hardware (sensores, actuadores y conexión física) y Software (servidor web embebido, módulos de adquisición y procesamiento de datos).
+  
+- **Procedimientos Experimentales y Resultados:**  
+  Describe el protocolo de pruebas, la configuración experimental, resultados obtenidos y análisis de la eficacia del sistema.
+  
+- **Implementación y Tecnologías:**  
+  Explica el uso de FreeRTOS, la integración de componentes y la programación en C para sistemas embebidos.
+  
+- **Recomendaciones y Propuestas de Mejora:**  
+  Presenta los retos identificados durante el desarrollo, junto con sugerencias para optimizar el sistema y ampliar su funcionalidad en futuras versiones.
+
+---
 
 Para garantizar que el diseño del sistema IoT cumpla con los requisitos establecidos, se han definido los siguientes objetivos bajo la metodología SMART:
 
@@ -323,6 +362,62 @@ El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios
 - **Redundancia y Seguridad:**
   - Incorporar mecanismos de redundancia en la adquisición de datos y la comunicación, así como pruebas de robustez en escenarios de fallo, para aumentar la fiabilidad del sistema en situaciones críticas.
 
+
+---
+
+## Conclusiones
+
+El desarrollo del sistema ha demostrado ser una solución robusta y eficiente para la detección temprana de incendios. La integración de múltiples sensores y la utilización de un servidor web embebido permiten una monitorización en tiempo real, mientras que el uso de FreeRTOS garantiza un procesamiento concurrente sin interferencias. La solución cumple con los requisitos establecidos y proporciona una herramienta práctica para la intervención oportuna en situaciones críticas.
+
+---
+
+## Retos Presentados
+
+En el ámbito del proyecto se han identificado desafíos técnicos y de integración que deben ser abordados para optimizar la solución:
+
+- **Integración de Múltiples Módulos:**  
+  Coordinar la interacción entre los sensores, actuadores y el ESP32, garantizando que las señales se procesen de manera oportuna y sin interferencias.
+
+- **Optimización del Rendimiento en FreeRTOS:**  
+  Ajustar la configuración de tareas, colas y semáforos para asegurar que la adquisición de datos y la actualización del servidor web se realicen de manera fluida.
+
+- **Gestión Eficiente de Memoria:**  
+  Diseñar un sistema de almacenamiento (buffer circular) que maneje el historial de mediciones sin comprometer los recursos limitados del ESP32.
+
+- **Calibración y Precisión de Sensores:**  
+  Afinar los umbrales de detección de cada sensor en el entorno controlado del proyecto, garantizando que los datos sean consistentes y confiables.
+
+- **Configuración del Servidor Web Embebido:**  
+  Optimizar los endpoints para asegurar una respuesta rápida y eficiente en la presentación de datos en tiempo real y el historial.
+
+- **Sincronización de Tareas Concurrentes:**  
+  Implementar mecanismos robustos para la sincronización de tareas, evitando conflictos y asegurando la coherencia de los datos compartidos.
+
+---
+
+## Trabajo Futuro
+
+Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes líneas de desarrollo:
+
+- **Integración de Algoritmos de Inteligencia Artificial:**  
+  Incorporar técnicas de machine learning que analicen patrones históricos y datos en tiempo real para predecir posibles escenarios de incendios, mejorando la capacidad de respuesta anticipada.
+
+- **Escalabilidad a Múltiples Nodos:**  
+  Expandir la red de sensores a través de la implementación de nodos distribuidos, permitiendo la monitorización de áreas más amplias y la creación de una red de detección colaborativa.
+
+- **Desarrollo de Aplicaciones Móviles:**  
+  Mejorar la experiencia del usuario mediante el desarrollo de aplicaciones móviles que faciliten el monitoreo remoto y el control de alarmas, brindando notificaciones instantáneas en caso de emergencia.
+
+- **Optimización de la Conectividad con Tecnologías Avanzadas:**  
+  Explorar la incorporación de tecnologías como 5G o LTE para mejorar la transmisión de datos en zonas de alta demanda, asegurando una comunicación más rápida y estable.
+
+- **Implementación de un Sistema de Notificaciones Multi-Plataforma:**  
+  Desarrollar una API abierta que permita la integración con otros sistemas de monitoreo y servicios de emergencia, habilitando notificaciones a través de diversas plataformas (SMS, correo electrónico, aplicaciones).
+
+- **Pruebas de Estrés en el Entorno Controlado del Proyecto:**  
+  Realizar pruebas intensivas en condiciones simuladas para evaluar el rendimiento del sistema bajo carga, identificando cuellos de botella y áreas de mejora en la arquitectura actual.
+
+---
 
 ## Referencias
 [1] H. Njoroge, Arquitectura Avanzada de Organización de Computadoras, African Virtual University, LibreTexts Español. [En línea]. Disponible en: https://espanol.libretexts.org/Vocacional/Vocacional/Aplicaciones_informaticas_y_tecnologia_de_la_informacion/Hardware_de_Tecnologia_de_la_Informacion/Arquitectura_Avanzada_de_Organizaci%C3%B3n_de_Computadoras_(Njoroge)/04%3A_Estrategias_y_E/S_de_interfaz/4.02%3A_Mecanismos_de_interrupci%C3%B3n-_reconocimiento_de_vector%2C_y_prioridad_de_interrupci%C3%B3n. [Accedido: 24-mar-2025].
