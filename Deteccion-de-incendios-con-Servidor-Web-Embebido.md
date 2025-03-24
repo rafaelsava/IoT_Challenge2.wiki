@@ -173,7 +173,39 @@ El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios
 - Representa la interconexión física entre el ESP32, los sensores (DS18B20, MQ-2, sensor de llama) y los actuadores (LEDs, buzzer, LCD I2C).  
 - Se especifican los pines utilizados, conexiones de alimentación y protocolos (OneWire para DS18B20, I2C para LCD).
 
-*(Espacio reservado para el esquemático de interconexión.)*
+![WhatsApp Image 2025-03-24 at 12 56 12 PM](https://github.com/user-attachments/assets/c33267e0-dbae-4d04-a1e1-4e47064396a5)
+
+## Conexión Física
+
+### Buzzer (GPIO27)
+- Conectar el pin positivo del buzzer a `GPIO27`.
+- Conectar el pin negativo a `GND`.
+
+### Sensor de Gas (GPIO35 - ADC1)
+- Salida analógica del sensor → `GPIO35`.
+- `VCC` → `3.3V` o `5V` (según el sensor).
+- `GND` → `GND`.
+
+### Botón de Flama (GPIO15 - Entrada Digital con Pull-up)
+- Un extremo del botón a `GPIO15`.
+- Otro extremo a `GND`. (Usa la resistencia pull-up interna del ESP32).
+
+### LEDs (GPIO19, GPIO18, GPIO5 - Salidas Digitales)
+- **LED Rojo**: Ánodo a `GPIO19`, cátodo a `GND` (usa una resistencia de `220Ω`).
+- **LED Verde**: Ánodo a `GPIO18`, cátodo a `GND`.
+- **LED Amarillo**: Ánodo a `GPIO5`, cátodo a `GND`.
+
+### Sensor de Temperatura DS18B20 (GPIO4 - OneWire)
+- Cable de datos a `GPIO4`.
+- `VCC` a `3.3V` o `5V`.
+- `GND` a `GND`.
+- *(Coloca una resistencia de `4.7kΩ` entre el pin de datos y `VCC` para el correcto funcionamiento del OneWire).*
+
+### Pantalla LCD I2C (SDA -> GPIO21, SCL -> GPIO22)
+- `SDA` → `GPIO21`.
+- `SCL` → `GPIO22`.
+- `VCC` → `5V`.
+- `GND` → `GND`.
 
 
 ### Implementación de FreeRTOS vs. ISR
