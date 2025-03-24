@@ -27,7 +27,7 @@ Para garantizar que el diseño del sistema IoT cumpla con los requisitos estable
 
 ###  Requisitos del Sistema 
 
-Los siguientes requisitos fueron definidos usando el estándar ISO/IEC/IEEE 29148:2011
+Los siguientes requisitos fueron definidos usando el estándar ISO/IEC/IEEE 29148:2011 [3].
 
 #### Requisitos Funcionales
 - El sistema debe leer y procesar los datos de los sensores de temperatura, gas/humo y detección de llamas.
@@ -46,15 +46,15 @@ Los siguientes requisitos fueron definidos usando el estándar ISO/IEC/IEEE 2914
 -  Interfaz de usuario basada en HTML/CSS/JavaScript, con endpoints para datos actuales, historial y reset de alarmas.
 
 ### Restricciones de Diseño 
-Las siguientes restricciones fueron definidas haciendo uso del estándar ISO/IEC/IEEE 29148:2011
+Las siguientes restricciones fueron definidas haciendo uso del estándar ISO/IEC/IEEE 29148:2011 [3].
 
 ####  Restricciones Técnicas
-- **Plataforma:** Utilización del ESP32, que integra conectividad WiFi y permite la ejecución de tareas concurrentes mediante FreeRTOS.
+- **Plataforma:** Utilización del ESP32.
 - **Sensores:**  
-  - **DS18B20:** Medición de temperatura con umbral ajustado a 27°C (debido a que la temperatura ambiente en laboratorio es de 24°C).  
-  - **MQ-2:** Para la detección de gases inflamables y humo.  
-  - **Sensor de Llama:** Para la detección de llamas o simulación mediante un botón.
-- **Detección Persistente:** La alarma se activa únicamente si el incremento en al menos dos factores se mantiene durante 3 segundos, evitando falsos positivos por picos momentáneos.
+  - **DS18B20**
+  - **MQ-2**   
+  - **Sensor de Llama** 
+- **Detección Persistente** 
 
 #### Restricciones Económicas
 - Uso de componentes de bajo costo que permitan la escalabilidad sin comprometer la precisión y fiabilidad del sistema.
@@ -138,8 +138,7 @@ La solución se estructura en tres niveles principales: **Percepción, Computaci
   - Implementar una detección persistente (3 segundos) para minimizar falsos positivos.
 - **Escalabilidad:**  
   - Diseño modular que permita agregar nuevos sensores o funciones sin alterar la arquitectura principal.
-- **Seguridad y Confiabilidad:**  
-  - Uso de mecanismos de sincronización (colas, semáforos) para gestionar variables compartidas entre tareas.
+
 
 ####  Diagramas 
 - **Diagrama de Actividades:**  
@@ -147,28 +146,15 @@ La solución se estructura en tres niveles principales: **Percepción, Computaci
 
 ![activi](https://github.com/user-attachments/assets/5aaad342-9a0b-4c44-a37d-b492922ec53e)
 
-Este diagrama de actividades representa el flujo de funcionamiento del sistema IoT para la detección de incendios, dividido en tres secciones principales:
+El diagrama de actividades representa el flujo del sistema IoT para detección de incendios, dividido en tres secciones:
 
-- **Sistema**
-   - Inicia el sistema y se conecta a la red WiFi.
-   - Inicia el servidor web y configura los periféricos.
-   - Lanza la tarea de sensores utilizando FreeRTOS.
+- Sistema: Inicia el sistema, conecta a WiFi, configura periféricos y lanza la tarea de sensores con FreeRTOS.
 
-- **Sensado**
-   - Lee los valores de temperatura, gas y llama.
-   - Guarda los datos en el historial.
-   - Evalúa las condiciones de alarma.
-   - Si se detecta una condición de alarma, activa las alarmas.
-   - Repite el ciclo de sensado continuamente.
+- Sensado: Mide temperatura, gas y llama, guarda datos, evalúa alarmas y activa alertas si es necesario.
 
-- **Servidor Web**
-   - Atiende solicitudes HTTP entrantes.
-   - Si la solicitud es de datos, responde con datos en formato JSON.
-   - Si se solicita el historial, envía los datos históricos almacenados.
-   - Si se recibe una solicitud de reseteo de alarmas, desactiva las alarmas.
+- Servidor Web: Atiende solicitudes HTTP, envía datos en JSON, historial almacenado y permite resetear alarmas.
 
-Este diagrama muestra cómo los procesos del sistema interactúan entre sí para garantizar la monitorización en tiempo real y la respuesta ante incendios.
-
+El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios.
 
 #### Esquemático de Hardware
 - Representa la interconexión física entre el ESP32, los sensores (DS18B20, MQ-2, sensor de llama) y los actuadores (LEDs, buzzer, LCD I2C).  
@@ -186,8 +172,8 @@ Este diagrama muestra cómo los procesos del sistema interactúan entre sí para
   - Permite la creación de tareas concurrentes que se ejecutan en hilos separados, lo que es esencial para:
     - **Adquisición de Datos:** Una tarea dedicada (por ejemplo, `sensorTask`) se encarga de leer los sensores cada 1 segundo sin interrumpir la ejecución de otras funciones.
     - **Actualización del Servidor Web:** El servidor web puede seguir respondiendo a las peticiones de los usuarios sin retrasos causados por la lectura de sensores.
-  - FreeRTOS proporciona mecanismos de sincronización (colas, semáforos) que garantizan el acceso seguro a variables compartidas, lo que es crítico en un sistema donde la consistencia y la integridad de los datos son fundamentales.
-  - La implementación con FreeRTOS mejora la escalabilidad y robustez del sistema, permitiendo añadir nuevas tareas en el futuro sin afectar el rendimiento global.
+  - FreeRTOS proporciona mecanismos de sincronización (colas, semáforos) que garantizan el acceso seguro a variables compartidas, lo que es crítico en un sistema donde la consistencia y la integridad de los datos son fundamentales [2].
+  - La implementación con FreeRTOS mejora la escalabilidad y robustez del sistema, permitiendo añadir nuevas tareas en el futuro sin afectar el rendimiento global [2].
 
 ####  Implementación de FreeRTOS
 - **Creación de la Tarea `sensorTask`:**
@@ -207,5 +193,9 @@ Este diagrama muestra cómo los procesos del sistema interactúan entre sí para
 
 ## Referencias
 [1] H. Njoroge, Arquitectura Avanzada de Organización de Computadoras, African Virtual University, LibreTexts Español. [En línea]. Disponible en: https://espanol.libretexts.org/. [Accedido: 24-mar-2025].
+
+[2] FreeRTOS, "FreeRTOS Documentation Overview," FreeRTOS.org. [En línea]. Disponible en: https://www.freertos.org/Documentation/00-Overview. [Accedido: 24-mar-2025].
+
+[3] ISO/IEC/IEEE, ISO/IEC/IEEE 29148:2011 - Systems and software engineering — Life cycle processes — Requirements engineering, ISO, Geneva, Switzerland, 2011.
 
 
