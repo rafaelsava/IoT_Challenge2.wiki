@@ -330,8 +330,6 @@ El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios
 - **Fiabilidad del Sistema:**
   - La utilización de FreeRTOS aseguró que las tareas de adquisición de datos y actualización de la interfaz web se ejecutaran concurrentemente sin interferencias, lo que se reflejó en una operación estable.
 
----
-
 ## Autoevaluación del Protocolo de Pruebas
 
 ### Fortalezas del Protocolo
@@ -361,13 +359,12 @@ El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios
   - Incorporar mecanismos de redundancia en la adquisición de datos y la comunicación, así como pruebas de robustez en escenarios de fallo, para aumentar la fiabilidad del sistema en situaciones críticas.
 
 
----
 
 ## Conclusiones
 
 El desarrollo del sistema ha demostrado ser una solución robusta y eficiente para la detección temprana de incendios. La integración de múltiples sensores y la utilización de un servidor web embebido permiten una monitorización en tiempo real, mientras que el uso de FreeRTOS garantiza un procesamiento concurrente sin interferencias. La solución cumple con los requisitos establecidos y proporciona una herramienta práctica para la intervención oportuna en situaciones críticas.
 
----
+
 
 ## Retos Presentados
 
@@ -391,7 +388,6 @@ En el ámbito del proyecto se han identificado desafíos técnicos y de integrac
 - **Sincronización de Tareas Concurrentes:**  
   Implementar mecanismos robustos para la sincronización de tareas, evitando conflictos y asegurando la coherencia de los datos compartidos.
 
----
 
 ## Trabajo Futuro
 
