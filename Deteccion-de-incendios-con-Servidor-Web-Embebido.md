@@ -1,9 +1,11 @@
-### Resumen general
+## Resumen general
  **motivación:**
  
 **Justificacion:**
  
 **estructura documentación:**
+
+## Solución Propuesta
 
 ###  Objetivos 
 
