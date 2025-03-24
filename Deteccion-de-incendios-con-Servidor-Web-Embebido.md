@@ -3,8 +3,6 @@
 
 El sistema consiste en la integración de sensores y actuadores controlados por un ESP32, que ejecuta FreeRTOS para gestionar tareas concurrentes. La solución permite detectar condiciones críticas de incendios mediante la monitorización continua de la temperatura, la concentración de gases y la presencia de llamas. Además, incluye un tablero de control accesible vía WLAN, el cual muestra datos en tiempo real y un historial de mediciones, permitiendo una respuesta inmediata ante situaciones de riesgo.
 
----
-
 ## Motivación
 
 La detección temprana de incendios es crucial para minimizar el daño a comunidades y ecosistemas. La motivación principal es brindar una herramienta eficaz y de bajo costo que permita:
@@ -12,7 +10,6 @@ La detección temprana de incendios es crucial para minimizar el daño a comunid
 - Proveer a las autoridades un medio para el monitoreo constante de zonas vulnerables.
 - Contribuir a la seguridad y preservación del entorno mediante alertas precisas y en tiempo real.
 
----
 
 ## Justificación
 
@@ -22,7 +19,6 @@ La implementación del sistema se justifica en base a la necesidad de:
 - Integrar de manera eficiente hardware y software mediante el uso de FreeRTOS, que permite gestionar múltiples tareas simultáneamente sin interferencias.
 - Facilitar la toma de decisiones a través de una interfaz web clara y accesible, que centraliza el monitoreo y control de las alertas.
 
----
 
 ## Estructura de la Documentación
 
@@ -46,7 +42,9 @@ La documentación del proyecto se organiza en las siguientes secciones:
 - **Recomendaciones y Propuestas de Mejora:**  
   Presenta los retos identificados durante el desarrollo, junto con sugerencias para optimizar el sistema y ampliar su funcionalidad en futuras versiones.
 
----
+## Solución Propuesta
+
+### Objetivos
 
 Para garantizar que el diseño del sistema IoT cumpla con los requisitos establecidos, se han definido los siguientes objetivos bajo la metodología SMART:
 
