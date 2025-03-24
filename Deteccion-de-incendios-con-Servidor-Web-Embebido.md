@@ -74,12 +74,15 @@ Las siguientes restricciones fueron definidas haciendo uso del estándar ISO/IEC
 La solución se divide en dos bloques principales: **Hardware** y **Software**.
 
 ####  Arquitectura Hardware
-- **ESP32:**  
-  - Núcleo central con conectividad WiFi y capacidad de ejecutar FreeRTOS.
-- **Sensores:**  
-  - **DS18B20:** Mide la temperatura. El umbral se ha ajustado a 27°C para adaptarse a las condiciones del laboratorio (temperatura ambiente de ~24°C).  
-  - **MQ-2:** Detecta gases inflamables y humo. El umbral se ajusto a 700 ppm, para, de igual forma, adaptarse a las condiciones normales del laboratorio alrededor de 500 a 600 ppm.
-  - **Sensor de Llama:** Detecta la presencia de llamas. 
+- **DS18B20 (Sensor de Temperatura):**
+Este sensor se utiliza para medir la temperatura ambiente. Se ha ajustado un umbral de 27°C para la activación de alarmas, considerando que las condiciones de laboratorio presentan una temperatura ambiente cercana a 24°C. El proceso de calibración implica escalar las lecturas, en caso de observar valores en el rango de 8.4°C a 13°C, a fin de garantizar que la medición corresponda al entorno real de operación.
+
+- **MQ-2 (Sensor de Gases/Humo):**
+El MQ-2 detecta la presencia de gases inflamables y humo. Su umbral se ha configurado en 700 ppm, basándose en mediciones realizadas en laboratorio donde se observaban valores ambientales alrededor de 500 a 600 ppm. Se recomienda realizar una calibración adicional en campo para ajustar el umbral a las condiciones específicas del entorno operativo.
+
+- **Sensor de Llama:**
+Este sensor está diseñado para detectar la presencia de llamas mediante la medición de la radiación infrarroja o ultravioleta. Su umbral se determinó experimentalmente.
+
 - **Actuadores:**  
   - **LEDs:**  
     - Verde: Condiciones normales.  
