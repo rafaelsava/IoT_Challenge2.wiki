@@ -398,7 +398,7 @@ En el ámbito del proyecto se han identificado desafíos técnicos y de integrac
 Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes líneas de desarrollo:
 
 - **Integración de Algoritmos de Inteligencia Artificial:**  
-  Incorporar técnicas de machine learning que analicen patrones históricos y datos en tiempo real para predecir posibles escenarios de incendios, mejorando la capacidad de respuesta anticipada, tomando como motivación la investigación realizada por la universidad técnica de loja : ‘ A través del uso de imágenes satelitales, drones y sensores inteligentes, esta propuesta tecnológica detecta, en tiempo real, focos de calor o acumulación de humo que podrían convertirse en incendios’[5]
+  Incorporar técnicas de machine learning que analicen patrones históricos y datos en tiempo real para predecir posibles escenarios de incendios, mejorando la capacidad de respuesta anticipada, tomando como motivación la investigación realizada por la universidad técnica de loja : ‘ A través del uso de imágenes satelitales, drones y sensores inteligentes, esta propuesta tecnológica detecta, en tiempo real, focos de calor o acumulación de humo que podrían convertirse en incendios[5].
 
 - **Escalabilidad a Múltiples Nodos:**  
   Expandir la red de sensores a través de la implementación de nodos distribuidos, permitiendo la monitorización de áreas más amplias y la creación de una red de detección colaborativa.
@@ -415,8 +415,6 @@ Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes
 - **Pruebas de Estrés en el Entorno Controlado del Proyecto:**  
   Realizar pruebas intensivas en condiciones simuladas para evaluar el rendimiento del sistema bajo carga, identificando cuellos de botella y áreas de mejora en la arquitectura actual.
 
----
-
 ## Referencias
 [1] H. Njoroge, Arquitectura Avanzada de Organización de Computadoras, African Virtual University, LibreTexts Español. [En línea]. Disponible en: https://espanol.libretexts.org/Vocacional/Vocacional/Aplicaciones_informaticas_y_tecnologia_de_la_informacion/Hardware_de_Tecnologia_de_la_Informacion/Arquitectura_Avanzada_de_Organizaci%C3%B3n_de_Computadoras_(Njoroge)/04%3A_Estrategias_y_E/S_de_interfaz/4.02%3A_Mecanismos_de_interrupci%C3%B3n-_reconocimiento_de_vector%2C_y_prioridad_de_interrupci%C3%B3n. [Accedido: 24-mar-2025].
 
@@ -427,3 +425,400 @@ Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes
 [4] ESPRESSIF. ESP32 Datasheet. Disponible en: https://www.alldatasheet.es/datasheet-pdf/view/1148023/ESPRESSIF/ESP32.html
 
 [5] UTPL, "La tecnología y la inteligencia artificial son herramientas clave para la prevención de incendios forestales," Noticias UTPL. [En línea]. Disponible: https://noticias.utpl.edu.ec/la-tecnologia-y-la-inteligencia-artificial-son-herramientas-clave-para-la-prevencion-de-incendios-forestales. [Accedido: 24-mar-2025].​
+
+## Anexos
+
+```
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+// ===================== Configuración WiFi y Servidor =====================
+const char* ssid = "Zflip de Valentina";
+const char* password = "v4l32006";
+WebServer server(80);
+
+// ===================== Parámetros de Sensores y Actuadores =====================
+#define TEMP_THRESHOLD 27     
+#define GAS_THRESHOLD 700      
+#define FLAME_BUTTON_PIN 15    // Cambiado a GPIO15 en ESP32
+
+const int buzzer = 27;         // Buzzer en GPIO27
+const int gasSensorPin = 35;   // Sensor de gas en GPIO35 (ADC1)
+
+// LEDs
+int red_led = 19;              // LED Rojo en GPIO19
+int green_led = 18;            // LED Verde en GPIO18
+int yellow_led = 5;            // LED Amarillo en GPIO5
+
+// LCD con I2C
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Configuración del sensor DS18B20
+#define ONE_WIRE_BUS 4         
+OneWire oneWire(ONE_WIRE_BUS);
+DallasTemperature sensors(&oneWire);
+
+// ===================== Variables Globales =====================
+volatile float currentTemp = 0.0;
+volatile int currentGas = 0;
+volatile bool currentFlame = false;
+volatile bool alarmActive = false;
+volatile int alarmLevel = 0; // 0 = sin alarma, 2 = alarma por dos factores, 3 = alarma por tres factores
+unsigned long previousAlarmTime = 0;
+int alarmInterval = 0;
+
+// Flag para reinicio manual de alarmas
+volatile bool manualReset = false;
+
+// ===================== Historial de Mediciones =====================
+struct Measurement {
+  float temp;
+  int gas;
+  bool flame;
+  unsigned long timestamp;  // En milisegundos
+};
+
+#define HISTORY_SIZE 10
+Measurement history[HISTORY_SIZE];
+int historyIndex = 0;
+int historyCount = 0; // Cantidad de mediciones almacenadas
+
+// ===================== Tarea de Medición de Sensores (FreeRTOS) =====================
+void sensorTask(void * parameter) {
+  sensors.begin();
+  analogReadResolution(10);  // Configura ADC a 10 bits (0-1023)
+  
+  // Variable para rastrear el inicio en que se mantienen las condiciones
+  static unsigned long conditionStartTime = 0;
+
+  for(;;) {
+    // Si se ha solicitado un reinicio, se restablece el sistema
+    if(manualReset) {
+      conditionStartTime = 0;
+      alarmActive = false;
+      alarmLevel = 0;
+      digitalWrite(red_led, LOW);
+      digitalWrite(yellow_led, LOW);
+      digitalWrite(green_led, HIGH);
+      noTone(buzzer);
+      manualReset = false;
+    }
+    
+    // Lectura de sensores
+    sensors.requestTemperatures();
+    float temp = sensors.getTempCByIndex(0);
+    int gasValue = analogRead(gasSensorPin);
+    bool buttonFlame = (digitalRead(FLAME_BUTTON_PIN) == LOW);
+
+    // Actualiza variables globales para el servidor
+    currentTemp = temp;
+    currentGas = gasValue;
+    currentFlame = buttonFlame;
+    
+    // Guardar la medición en el historial (buffer circular)
+    Measurement m;
+    m.temp = temp;
+    m.gas = gasValue;
+    m.flame = buttonFlame;
+    m.timestamp = millis();
+    history[historyIndex] = m;
+    historyIndex = (historyIndex + 1) % HISTORY_SIZE;
+    if (historyCount < HISTORY_SIZE) historyCount++;
+
+    int conditionsMet = 0;
+    if (temp > TEMP_THRESHOLD) conditionsMet++;
+    if (gasValue > GAS_THRESHOLD) conditionsMet++;
+    if (buttonFlame) conditionsMet++;
+
+    if (conditionsMet >= 2) {
+      // Si es la primera vez que se detectan, marca el inicio
+      if (conditionStartTime == 0) {
+        conditionStartTime = millis();
+      } 
+      // Si se mantienen por al menos 3 segundos, activa la alarma
+      else if (millis() - conditionStartTime >= 3000) {
+        alarmActive = true;
+        // Actualiza el LCD y LEDs
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        digitalWrite(green_led, LOW);  // Apaga LED verde
+        
+        if (conditionsMet == 2) {
+          alarmLevel = 2;
+          digitalWrite(red_led, LOW);
+          digitalWrite(yellow_led, HIGH);
+          lcd.print("POSIBLE INCENDIO!");
+          alarmInterval = 2000;   // Intervalo de 2000 ms para 2 factores
+        } else if (conditionsMet == 3) {
+          alarmLevel = 3;
+          digitalWrite(red_led, HIGH);
+          digitalWrite(yellow_led, LOW);
+          lcd.print("INCENDIO SEGURO!");
+          alarmInterval = 500;    // Intervalo de 500 ms para 3 factores
+        }
+        if (millis() - previousAlarmTime >= alarmInterval) {
+          tone(buzzer, 1000);  // Emite tono de 1000 Hz
+          delay(500);
+          noTone(buzzer);
+          previousAlarmTime = millis();
+        }
+      }
+    } else {
+      // Reinicia el contador si las condiciones no se mantienen
+      conditionStartTime = 0;
+      if (alarmActive) {
+        digitalWrite(red_led, LOW);
+        digitalWrite(yellow_led, LOW);
+        digitalWrite(green_led, HIGH);
+      }
+      alarmActive = false;
+      alarmLevel = 0;
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.print("Temp: ");
+      lcd.print(temp);
+      lcd.print("C");
+      lcd.setCursor(0, 1);
+      lcd.print("Gas: ");
+      lcd.print(gasValue);
+    }
+
+    vTaskDelay(pdMS_TO_TICKS(1000)); // Espera 1 segundo entre lecturas
+  }
+}
+
+// ===================== Funciones del Servidor Web =====================
+
+// Página principal con actualización en tiempo real, historial y notificaciones
+void handleRoot() {
+  String html = R"rawliteral(
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero de Control - Incendios</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f4; color: #333; }
+    h1, h2 { color: #FF8000; }
+    .container { width: 90%; max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background-color: #FF8000; color: white; }
+    button { padding: 10px 20px; font-size: 16px; margin-top: 20px; border: none; border-radius: 5px; cursor: pointer; background-color: #007BFF; color: white; }
+    button:hover { opacity: 0.8; }
+    #notification { font-size: 18px; margin-top: 20px; padding: 10px; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tablero de Control - Prevención de Incendios</h1>
+    <div id="notification"></div>
+    <table>
+      <tr>
+        <th>Variable</th>
+        <th>Valor Actual</th>
+      </tr>
+      <tr>
+        <td>Temperatura</td>
+        <td id="temp-value">-- °C</td>
+      </tr>
+      <tr>
+        <td>Gas</td>
+        <td id="gas-value">--</td>
+      </tr>
+      <tr>
+        <td>Llama</td>
+        <td id="flame-value">--</td>
+      </tr>
+    </table>
+    <button onclick="resetAlarm()">Desactivar Alarmas</button>
+    <h2>Historial de Mediciones</h2>
+    <table id="history-table">
+      <tr>
+        <th>Tiempo (s)</th>
+        <th>Temperatura</th>
+        <th>Gas</th>
+        <th>Llama</th>
+      </tr>
+    </table>
+  </div>
+  <script>
+    // Variable para rastrear el último nivel de alarma notificado
+    let lastAlarm = 0;
+    
+    // Actualiza los valores actuales
+    function actualizarDatos() {
+      fetch('/data')
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("temp-value").innerText = data.temperatura + " °C";
+          document.getElementById("gas-value").innerText = data.gas;
+          document.getElementById("flame-value").innerText = data.llama === true ? "SI" : "NO";
+          actualizarNotificacion(data.alarm);
+        })
+        .catch(err => console.error("Error al obtener datos: " + err));
+    }
+    
+    // Actualiza la notificación de alarma
+    function actualizarNotificacion(alarmLevel) {
+      const notifDiv = document.getElementById("notification");
+      if (alarmLevel === 2 && lastAlarm !== 2) {
+        notifDiv.innerText = "¡Alarma! POSIBLE INCENDIO (2 factores)";
+        notifDiv.style.backgroundColor = "orange";
+        lastAlarm = 2;
+      } else if (alarmLevel === 3 && lastAlarm !== 3) {
+        notifDiv.innerText = "¡Alarma! INCENDIO SEGURO (3 factores)";
+        notifDiv.style.backgroundColor = "red";
+        lastAlarm = 3;
+      } else if (alarmLevel === 0) {
+        notifDiv.innerText = "";
+        notifDiv.style.backgroundColor = "";
+        lastAlarm = 0;
+      }
+    }
+    
+    // Actualiza el historial
+    function actualizarHistorial() {
+      fetch('/history')
+        .then(response => response.json())
+        .then(history => {
+          let table = document.getElementById("history-table");
+          table.innerHTML = "<tr><th>Tiempo (s)</th><th>Temperatura</th><th>Gas</th><th>Llama</th></tr>";
+          for (let i = 0; i < history.length; i++) {
+            let row = table.insertRow();
+            row.insertCell(0).innerText = history[i].timestamp;  // En segundos
+            row.insertCell(1).innerText = history[i].temp + " °C";
+            row.insertCell(2).innerText = history[i].gas;
+            row.insertCell(3).innerText = history[i].flame === true ? "SI" : "NO";
+          }
+        })
+        .catch(err => console.error("Error al obtener historial: " + err));
+    }
+    
+    // Función para desactivar alarmas
+    function resetAlarm() {
+      fetch('/reset')
+        .then(response => response.text())
+        .then(msg => { 
+          alert(msg);
+          actualizarDatos();
+        })
+        .catch(err => console.error("Error al desactivar alarmas: " + err));
+    }
+    
+    setInterval(() => {
+      actualizarDatos();
+      actualizarHistorial();
+    }, 1000);
+    actualizarDatos();
+    actualizarHistorial();
+  </script>
+</body>
+</html>
+  )rawliteral";
+  server.send(200, "text/html", html);
+}
+
+// Endpoint que retorna los datos actuales en JSON
+void handleData() {
+  String json = "{";
+  json += "\"temperatura\":" + String(currentTemp, 1) + ",";
+  json += "\"gas\":" + String(currentGas) + ",";
+  json += "\"llama\":" + String(currentFlame ? "true" : "false") + ",";
+  json += "\"alarm\":" + String(alarmLevel);
+  json += "}";
+  server.send(200, "application/json", json);
+}
+
+// Endpoint que retorna el historial de mediciones en formato JSON (tiempo en segundos)
+void handleHistory() {
+  String json = "[";
+  int count = historyCount; 
+  int start = (historyCount < HISTORY_SIZE) ? 0 : historyIndex;
+  for (int i = 0; i < count; i++) {
+    int idx = (start + i) % HISTORY_SIZE;
+    json += "{";
+    // Convertir el timestamp a segundos (dividiendo entre 1000)
+    json += "\"timestamp\":" + String(history[idx].timestamp / 1000) + ",";
+    json += "\"temp\":" + String(history[idx].temp, 1) + ",";
+    json += "\"gas\":" + String(history[idx].gas) + ",";
+    json += "\"flame\":" + String(history[idx].flame ? "true" : "false");
+    json += "}";
+    if (i < count - 1) json += ",";
+  }
+  json += "]";
+  server.send(200, "application/json", json);
+}
+
+// Endpoint para reiniciar las alarmas
+void handleReset() {
+  manualReset = true;
+  server.send(200, "text/plain", "Alarmas desactivadas y sistema reiniciado.");
+}
+
+// ===================== Setup Principal =====================
+void setup() {
+  // Inicializa pines
+  pinMode(buzzer, OUTPUT);
+  pinMode(red_led, OUTPUT);
+  pinMode(green_led, OUTPUT);
+  pinMode(yellow_led, OUTPUT);
+  pinMode(FLAME_BUTTON_PIN, INPUT_PULLUP);
+
+  // Inicializa I2C y LCD
+  Wire.begin(21, 22);
+  lcd.init();
+  lcd.backlight();
+  digitalWrite(green_led, HIGH);
+  digitalWrite(red_led, LOW);
+  digitalWrite(yellow_led, LOW);
+  analogReadResolution(10);
+  lcd.setCursor(0, 0);
+  lcd.print("Sistema Listo");
+  sensors.begin();
+
+  // Inicializa Serial para depuración
+  Serial.begin(115200);
+
+  // Conexión a WiFi
+  Serial.println("Conectando a WiFi...");
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(1000);
+    Serial.println("Conectando a WiFi...");
+  }
+  Serial.println("Conectado a WiFi");
+  Serial.print("IP: ");
+  Serial.println(WiFi.localIP());
+
+  // Configura rutas del servidor web
+  server.on("/", HTTP_GET, handleRoot);
+  server.on("/data", HTTP_GET, handleData);
+  server.on("/history", HTTP_GET, handleHistory);
+  server.on("/reset", HTTP_GET, handleReset);
+  server.begin();
+  Serial.println("Servidor iniciado");
+
+  // Crea la tarea de medición de sensores en FreeRTOS
+  xTaskCreate(
+    sensorTask,      // Función de la tarea
+    "SensorTask",    // Nombre de la tarea
+    4096,            // Tamaño del stack
+    NULL,            // Parámetros
+    1,               // Prioridad
+    NULL             // Handle de la tarea
+  );
+}
+
+// ===================== Loop Principal =====================
+void loop() {
+  server.handleClient();
+  delay(10);
+}
+
+```
