@@ -426,4 +426,4 @@ Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes
 
 [3] ISO/IEC/IEEE, ISO/IEC/IEEE 29148:2011 - Systems and software engineering — Life cycle processes — Requirements engineering, ISO, Geneva, Switzerland, 2011.
 
-
+[4] ESPRESSIF. ESP32 Datasheet. Disponible en: https://www.alldatasheet.es/datasheet-pdf/view/1148023/ESPRESSIF/ESP32.html
