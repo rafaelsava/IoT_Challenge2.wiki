@@ -177,31 +177,30 @@ El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios
 
 ## Conexión Física
 
-### Buzzer (GPIO27)
+### Buzzer
 - Conectar el pin positivo del buzzer a `GPIO27`.
 - Conectar el pin negativo a `GND`.
 
-### Sensor de Gas (GPIO35 - ADC1)
-- Salida analógica del sensor → `GPIO35`.
-- `VCC` → `3.3V` o `5V` (según el sensor).
+### Sensor de Gas
+- Salida analógica del sensor a `GPIO35`.
+- `VCC` → `3.3V` o `5V`.
 - `GND` → `GND`.
 
-### Botón de Flama (GPIO15 - Entrada Digital con Pull-up)
+### Botón de Flama
 - Un extremo del botón a `GPIO15`.
-- Otro extremo a `GND`. (Usa la resistencia pull-up interna del ESP32).
+- Otro extremo a `GND`.
 
-### LEDs (GPIO19, GPIO18, GPIO5 - Salidas Digitales)
-- **LED Rojo**: Ánodo a `GPIO19`, cátodo a `GND` (usa una resistencia de `220Ω`).
+### LEDs
+- **LED Rojo**: Ánodo a `GPIO19`, cátodo a `GND`.
 - **LED Verde**: Ánodo a `GPIO18`, cátodo a `GND`.
 - **LED Amarillo**: Ánodo a `GPIO5`, cátodo a `GND`.
 
-### Sensor de Temperatura DS18B20 (GPIO4 - OneWire)
+### Sensor de Temperatura DS18B20
 - Cable de datos a `GPIO4`.
 - `VCC` a `3.3V` o `5V`.
 - `GND` a `GND`.
-- *(Coloca una resistencia de `4.7kΩ` entre el pin de datos y `VCC` para el correcto funcionamiento del OneWire).*
 
-### Pantalla LCD I2C (SDA -> GPIO21, SCL -> GPIO22)
+### Pantalla LCD I2C
 - `SDA` → `GPIO21`.
 - `SCL` → `GPIO22`.
 - `VCC` → `5V`.
