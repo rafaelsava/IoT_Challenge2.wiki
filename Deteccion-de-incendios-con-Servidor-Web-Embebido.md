@@ -398,7 +398,7 @@ En el ámbito del proyecto se han identificado desafíos técnicos y de integrac
 Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes líneas de desarrollo:
 
 - **Integración de Algoritmos de Inteligencia Artificial:**  
-  Incorporar técnicas de machine learning que analicen patrones históricos y datos en tiempo real para predecir posibles escenarios de incendios, mejorando la capacidad de respuesta anticipada.
+  Incorporar técnicas de machine learning que analicen patrones históricos y datos en tiempo real para predecir posibles escenarios de incendios, mejorando la capacidad de respuesta anticipada, tomando como motivación la investigación realizada por la universidad técnica de loja : ‘ A través del uso de imágenes satelitales, drones y sensores inteligentes, esta propuesta tecnológica detecta, en tiempo real, focos de calor o acumulación de humo que podrían convertirse en incendios’[5]
 
 - **Escalabilidad a Múltiples Nodos:**  
   Expandir la red de sensores a través de la implementación de nodos distribuidos, permitiendo la monitorización de áreas más amplias y la creación de una red de detección colaborativa.
@@ -425,3 +425,5 @@ Para potenciar y ampliar las capacidades del sistema, se plantean las siguientes
 [3] ISO/IEC/IEEE, ISO/IEC/IEEE 29148:2011 - Systems and software engineering — Life cycle processes — Requirements engineering, ISO, Geneva, Switzerland, 2011.
 
 [4] ESPRESSIF. ESP32 Datasheet. Disponible en: https://www.alldatasheet.es/datasheet-pdf/view/1148023/ESPRESSIF/ESP32.html
+
+[5] UTPL, "La tecnología y la inteligencia artificial son herramientas clave para la prevención de incendios forestales," Noticias UTPL. [En línea]. Disponible: https://noticias.utpl.edu.ec/la-tecnologia-y-la-inteligencia-artificial-son-herramientas-clave-para-la-prevencion-de-incendios-forestales. [Accedido: 24-mar-2025].​
