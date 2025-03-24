@@ -1,4 +1,4 @@
-
+## Andrea Sosa , Rafael Salcedo , Tomas Barrios
 ## Resumen General
 
 El sistema consiste en la integración de sensores y actuadores controlados por un ESP32, que ejecuta FreeRTOS para gestionar tareas concurrentes. La solución permite detectar condiciones críticas de incendios mediante la monitorización continua de la temperatura, la concentración de gases y la presencia de llamas. Además, incluye un tablero de control accesible vía WLAN, el cual muestra datos en tiempo real y un historial de mediciones, permitiendo una respuesta inmediata ante situaciones de riesgo.
