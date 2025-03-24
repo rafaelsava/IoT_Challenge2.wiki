@@ -141,6 +141,14 @@ La solución se estructura en tres niveles principales: **Percepción, Computaci
 - **Escalabilidad:**  
   - Diseño modular que permita agregar nuevos sensores o funciones sin alterar la arquitectura principal.
 
+#### Estándares Aplicados
+- **ISO/IEC/IEEE 29148:2011:**  
+  Utilizado para la definición de los requisitos del sistema (funcionales, no funcionales y de interfaz) y para establecer las restricciones de diseño.
+- **IEEE 802.11:**  
+  Asegura la compatibilidad e interoperabilidad en la comunicación WiFi.
+- **Buenas Prácticas en Ingeniería de Software y Programación:**  
+  Uso de patrones de diseño, modularidad y optimización en C para sistemas embebidos.
+
 
 ####  Diagramas 
 - **Diagrama de Actividades:**  
