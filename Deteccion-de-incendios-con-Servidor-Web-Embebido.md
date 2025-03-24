@@ -1,3 +1,8 @@
+### Resumen general
+## motivación
+## Justificacion
+## estructura documentación
+
 ###  Objetivos 
 
 Para garantizar que el diseño del sistema IoT cumpla con los requisitos establecidos, se han definido los siguientes objetivos bajo la metodología SMART:
