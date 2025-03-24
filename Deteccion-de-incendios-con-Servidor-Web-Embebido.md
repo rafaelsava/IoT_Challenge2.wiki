@@ -76,7 +76,7 @@ La solución se divide en dos bloques principales: **Hardware** y **Software**.
   - Núcleo central con conectividad WiFi y capacidad de ejecutar FreeRTOS.
 - **Sensores:**  
   - **DS18B20:** Mide la temperatura. El umbral se ha ajustado a 27°C para adaptarse a las condiciones del laboratorio (temperatura ambiente de ~24°C).  
-  - **MQ-2:** Detecta gases inflamables y humo. El umbral se ajusto a 700 ppm, para, de igual forma, adaptarse a las condiciones normales del laboratorio al rededor de 500 a 600 ppm.
+  - **MQ-2:** Detecta gases inflamables y humo. El umbral se ajusto a 700 ppm, para, de igual forma, adaptarse a las condiciones normales del laboratorio alrededor de 500 a 600 ppm.
   - **Sensor de Llama:** Detecta la presencia de llamas. 
 - **Actuadores:**  
   - **LEDs:**  
@@ -181,7 +181,7 @@ Este diagrama muestra cómo los procesos del sistema interactúan entre sí para
 
 #### Justificación del Uso de FreeRTOS
 - **Limitaciones de los ISR:**  
-  - Los ISR tienen limitaciones en el procesamiento y en la ejecución de tareas complejas, lo que puede causar bloqueos o interferencias si se utilizan para múltiples lecturas o para procesar grandes volúmenes de datos.
+  - Los ISR tienen limitaciones en el procesamiento y en la ejecución de tareas complejas, lo que puede causar bloqueos o interferencias si se utilizan para múltiples lecturas o para procesar grandes volúmenes de datos [1].
 - **Ventajas de FreeRTOS en este Caso:**  
   - Permite la creación de tareas concurrentes que se ejecutan en hilos separados, lo que es esencial para:
     - **Adquisición de Datos:** Una tarea dedicada (por ejemplo, `sensorTask`) se encarga de leer los sensores cada 1 segundo sin interrumpir la ejecución de otras funciones.
@@ -205,26 +205,7 @@ Este diagrama muestra cómo los procesos del sistema interactúan entre sí para
   - **Sincronización:**  
     Se emplean mecanismos de FreeRTOS para asegurar que la tarea `sensorTask` no interfiera con la ejecución del servidor web ni con otras tareas, garantizando una operación fluida y en tiempo real.
 
+## Referencias
+[1] H. Njoroge, Arquitectura Avanzada de Organización de Computadoras, African Virtual University, LibreTexts Español. [En línea]. Disponible en: https://espanol.libretexts.org/. [Accedido: 24-mar-2025].
 
-### Estándares de Ingeniería y Criterios de Diseño Utilizados
-
-#### Estándares Aplicados
-- **ISO/IEC/IEEE 29148:2011:**  
-  - Utilizado para la definición de requisitos del sistema, tanto funcionales como no funcionales, y para establecer las restricciones de diseño.
-- **IEEE 802.11:**  
-  - Asegura la compatibilidad e interoperabilidad en la comunicación WiFi.
-- **ISO 9241-210:**  
-  - Aplica directrices de ergonomía e interacción humano-computadora en el diseño del tablero de control web.
-- **Buenas Prácticas en Ingeniería de Software y Programación:**  
-  - Uso de patrones de diseño, modularidad y optimización en C para sistemas embebidos.
-
-#### Criterios de Diseño
-- **Modularidad:**  
-  - Separar claramente las funciones en módulos independientes (adquisición, procesamiento, interfaz web).
-- **Eficiencia y Confiabilidad:**  
-  - Uso de FreeRTOS para minimizar los tiempos de respuesta y evitar bloqueos en la ejecución del servidor web.
-- **Escalabilidad:**  
-  - Diseño que permita ampliar la red de sensores y agregar nuevas funcionalidades sin reestructuración mayor.
-- **Seguridad:**  
-  - Implementación de mecanismos de control y sincronización para evitar errores en la detección y en la comunicación de alertas.
 
