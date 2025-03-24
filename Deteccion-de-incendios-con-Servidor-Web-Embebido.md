@@ -1,7 +1,9 @@
 ### Resumen general
-## motivación
-## Justificacion
-## estructura documentación
+ **motivación:**
+ 
+**Justificacion:**
+ 
+**estructura documentación:**
 
 ###  Objetivos 
 
