@@ -169,7 +169,7 @@ El diagrama de actividades representa el flujo del sistema IoT para detección d
 
 El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios.
 
-#### Esquemático de Hardware
+- **Esquemático de Hardware:**
 
 ![WhatsApp Image 2025-03-24 at 12 56 12 PM](https://github.com/user-attachments/assets/c33267e0-dbae-4d04-a1e1-4e47064396a5)
 
