@@ -204,6 +204,96 @@ El sistema garantiza monitoreo en tiempo real y respuesta rápida ante incendios
   - **Sincronización:**  
     Se emplean mecanismos de FreeRTOS para asegurar que la tarea `sensorTask` no interfiera con la ejecución del servidor web ni con otras tareas, garantizando una operación fluida y en tiempo real.
 
+## Configuración Experimental, Resultados y Análisis
+
+### 3.1 Configuración Experimental
+
+#### 3.1.1 Objetivos de la Prueba
+- Validar la detección temprana de incendios mediante la monitorización en tiempo real de los sensores de temperatura, gas/humo y sensor de llama.
+- Verificar la precisión y el tiempo de respuesta del sistema para activar alertas basadas en la detección persistente (3 segundos).
+- Evaluar la funcionalidad del servidor web embebido para la visualización de datos actuales e históricos, así como para el control remoto (reset de alarmas).
+
+#### 3.1.2 Ambiente de Pruebas
+- **Laboratorio controlado:** Se realizaron pruebas iniciales en un entorno de laboratorio donde se controlaron las condiciones ambientales.
+- **Simulación de condiciones de incendio:** Se utilizaron fuentes de calor controladas y dispositivos generadores de humo/gases para simular escenarios de incendio.
+- **Configuración de umbrales:**
+  - **Temperatura:** Umbral establecido en 27°C (con base en pruebas preliminares con una temperatura ambiente promedio de 24°C).
+  - **Gas/humo:** Umbral configurado en 700 ppm (ajustado a partir de niveles normales de 500-600 ppm en el laboratorio).
+  - **Sensor de llama:** Se estableció la sensibilidad para detectar la presencia de una llama directa.
+- **Software:**
+  - Se implementó un servidor web embebido en el ESP32 para mostrar datos en tiempo real y almacenar un historial de mediciones.
+  - La gestión de tareas se realizó utilizando FreeRTOS, con una tarea dedicada para la adquisición de datos (`sensorTask`) y otra para el manejo del servidor web.
+
+#### 3.1.3 Procedimiento Experimental
+1. **Inicialización del Sistema:**
+   - Configuración de sensores y calibración inicial.
+   - Conexión del ESP32 a la WLAN de pruebas.
+   - Verificación de la correcta visualización de datos en la pantalla LCD y acceso al "tablero de control" web.
+2. **Simulación de Eventos:**
+   - **Evento 1:** Incremento controlado de la temperatura utilizando una fuente de calor, simulando una elevación de 24°C a 30°C en un período progresivo.
+   - **Evento 2:** Introducción de gas mediante mechero para elevar la concentración de gases por encima del umbral (700 ppm).
+   - **Evento 3:** Emisión de una luz intensa a través de un mechero que genera llama.
+   - **Eventos combinados:** Se realizaron pruebas en las que dos o tres condiciones críticas se activaron de manera simultánea y persistente durante más de 3 segundos.
+3. **Recopilación de Datos:**
+   - Se registraron los valores de los sensores cada 1 segundo.
+   - Se monitoreó la activación de los LED (amarillo para dos factores, rojo para tres factores) y la emisión de alertas sonoras.
+   - Se almacenó el historial de mediciones en un buffer circular y se verificó la correcta actualización del "tablero de control" web.
+
+### 3.2 Resultados Obtenidos
+
+#### 3.2.1 Detección y Respuesta
+- **Detección de Incrementos:**
+  - Los sensores registraron incrementos de temperatura, gas y activación del sensor de llama de forma precisa.
+  - En pruebas con dos factores críticos (por ejemplo, temperatura y gas) mantenidos por más de 3 segundos, se activó la alerta de "Posible Incendio" (LED amarillo y tono de alerta), cumpliendo con el criterio establecido.
+- **Alerta de Incendio Seguro:**
+  - Cuando los tres sensores superaron sus umbrales de forma persistente, se activó la alerta crítica (LED rojo y tono de alerta), indicando un incendio confirmado.
+- **Tiempo de Respuesta:**
+  - El sistema registró un tiempo de respuesta inferior a 3 segundos en la activación de alertas, validando la eficiencia del procesamiento en tiempo real.
+
+#### 3.2.2 Visualización y Control Remoto
+- **Tablero de Control Web:**
+  - Se comprobó que los datos actuales e históricos se mostraban correctamente en el dashboard.
+  - Los endpoints configurados (`/data`, `/history`, `/reset`) funcionaron de manera adecuada, permitiendo la visualización en tiempo real y la gestión remota de las alarmas.
+- **Interfaz de Usuario:**
+  - La interfaz web mostró información clara y actualizada, facilitando la interpretación de los datos por parte de los operadores.
+
+#### 3.2.3 Análisis de Resultados
+- **Eficacia de la Detección:**
+  - La combinación de sensores permitió una detección robusta, reduciendo la probabilidad de falsos positivos mediante la verificación de condiciones persistentes.
+- **Fiabilidad del Sistema:**
+  - La utilización de FreeRTOS aseguró que las tareas de adquisición de datos y actualización de la interfaz web se ejecutaran concurrentemente sin interferencias, lo que se reflejó en una operación estable.
+
+---
+
+## Autoevaluación del Protocolo de Pruebas
+
+### 4.1 Fortalezas del Protocolo
+- **Metodología Sistemática:**
+  - El protocolo sigue un enfoque estructurado (inicialización, simulación, recopilación y análisis), lo que facilita la identificación de fallas y el ajuste de parámetros.
+- **Uso de Escenarios Reales:**
+  - La simulación de condiciones reales de incendio (incremento de temperatura, generación de humo y detección de llama) permite evaluar la respuesta del sistema en situaciones representativas.
+- **Medición en Tiempo Real:**
+  - La adquisición de datos cada 1 segundo y la respuesta inmediata del sistema validan la efectividad de la integración de hardware y software.
+- **Flexibilidad y Escalabilidad:**
+  - La configuración modular y el uso de FreeRTOS permiten adaptar el protocolo a futuras actualizaciones, como la incorporación de nuevos sensores o algoritmos de detección.
+
+### 4.2 Debilidades y Retos Encontrados
+- **Condiciones Ambientales Controladas:**
+  - Las pruebas realizadas en laboratorio pueden no reflejar completamente las condiciones variables y adversas que se pueden encontrar en campo (por ejemplo, cambios bruscos de temperatura, humedad, etc.).
+- **Limitación en la Simulación de Humo/Gases:**
+  - El uso de dispositivos generadores de vapor o gases inofensivos puede no reproducir con exactitud la dinámica de un incendio real, afectando la validación de los umbrales establecidos.
+
+### 4.3 Propuestas de Mejora
+- **Validación en Campo:**
+  - Realizar pruebas en escenarios reales (por ejemplo, en una zona de prueba controlada al aire libre) para ajustar y validar los umbrales en condiciones ambientales variables.
+- **Mejora de la Calibración Dinámica:**
+  - Implementar algoritmos que permitan ajustar de forma dinámica los umbrales de detección en función de las condiciones ambientales actuales, reduciendo falsos positivos o negativos.
+- **Optimización de la Sincronización:**
+  - Revisar y mejorar la gestión de tareas concurrentes en FreeRTOS, específicamente en el manejo de interrupciones y la sincronización de datos, para minimizar posibles interferencias entre sensores.
+- **Redundancia y Seguridad:**
+  - Incorporar mecanismos de redundancia en la adquisición de datos y la comunicación, así como pruebas de robustez en escenarios de fallo, para aumentar la fiabilidad del sistema en situaciones críticas.
+
+
 ## Referencias
 [1] H. Njoroge, Arquitectura Avanzada de Organización de Computadoras, African Virtual University, LibreTexts Español. [En línea]. Disponible en: https://espanol.libretexts.org/Vocacional/Vocacional/Aplicaciones_informaticas_y_tecnologia_de_la_informacion/Hardware_de_Tecnologia_de_la_Informacion/Arquitectura_Avanzada_de_Organizaci%C3%B3n_de_Computadoras_(Njoroge)/04%3A_Estrategias_y_E/S_de_interfaz/4.02%3A_Mecanismos_de_interrupci%C3%B3n-_reconocimiento_de_vector%2C_y_prioridad_de_interrupci%C3%B3n. [Accedido: 24-mar-2025].
 
